@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VS Code Lyrics Studio</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #e6edf3;
+      font-size: 14px;
+    }
+    button {
+      background: #238636;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.random-btn { background: #1f6feb; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .hint { font-size: 12px; color: #8b949e; margin-top: 6px; }
+    video {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+      background: #000;
+      display: none;
+    }
+    .download-link {
+      display: none;
+      margin-top: 8px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: #21262d;
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">1. MP3 fayl va kesish vaqti</div>
+    <input type="file" id="audioInput" accept=".mp3,audio/*" />
+    <div class="row">
+      <div>
+        <div class="hint">Boshlanish (s)</div>
+        <input type="number" id="startSec" value="0" min="0" step="1" />
+      </div>
+      <div>
+        <div class="hint">Tugash (s)</div>
+        <input type="number" id="endSec" value="20" min="1" step="1" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title">2. Animatsiya uslubi</div>
+    <select id="animStyle">
+      <option value="typing">Typing (Kod yozilish + kursor)</option>
+      <option value="bounce">Bounce (Ritm / sakrash effekti)</option>
+      <option value="neon">Neon (Binafsha/neon ajratish)</option>
+      <option value="matrix">Matrix (Yashil tezkor oqim)</option>
+    </select>
+    <button type="button" class="random-btn" id="randomBtn">Random animatsiya tanlash</button>
+    <button type="button" id="generateBtn">Video yasash</button>
+    <div class="hint" id="status">MP3 tanlang va "Video yasash" tugmasini bosing.</div>
+  </div>
+
+  <div class="card">
+    <div class="title">3. Tayyor video</div>
+    <video id="resultVideo" controls playsinline></video>
+    <a id="downloadBtn" class="download-link" download="vscode_lyrics.mp4">Videoni yuklab olish (.mp4)</a>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    // Serveringizning HTTPS manzilini yozing (masalan: https://xxxx.ngrok-free.app)
+    const API_BASE_URL = "https://SIZNING_SERVER_HTTPS_MANZILINGIZ";
+
+    const audioInput = document.getElementById("audioInput");
+    const startSecInput = document.getElementById("startSec");
+    const endSecInput = document.getElementById("endSec");
+    const animStyleSelect = document.getElementById("animStyle");
+    const randomBtn = document.getElementById("randomBtn");
+    const generateBtn = document.getElementById("generateBtn");
+    const statusEl = document.getElementById("status");
+    const resultVideo = document.getElementById("resultVideo");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    randomBtn.addEventListener("click", () => {
+      const count = animStyleSelect.options.length;
+      const idx = Math.floor(Math.random() * count);
+      animStyleSelect.selectedIndex = idx;
+      statusEl.textContent = `Random tanlandi: ${animStyleSelect.options[idx].text}`;
+    });
+
+    generateBtn.addEventListener("click", async () => {
+      const file = audioInput.files[0];
+      const startSec = Number(startSecInput.value || 0);
+      const endSec = Number(endSecInput.value || 20);
+      const animStyle = animStyleSelect.value;
+
+      if (!file) {
+        statusEl.textContent = "Avval MP3 faylni tanlang.";
+        return;
+      }
+      if (endSec <= startSec) {
+        statusEl.textContent = "Tugash vaqti boshlanish vaqtidan katta bo'lishi kerak.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("audio", file);
+      formData.append("start_sec", String(startSec));
+      formData.append("end_sec", String(endSec));
+      formData.append("anim_style", animStyle);
+
+      generateBtn.disabled = true;
+      statusEl.textContent = "Musiqa kesilmoqda, Whisper matn aniqlamoqda va video yig'ilmoqda...";
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/generate`, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Server xatosi: ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        const videoUrl = URL.createObjectURL(blob);
+
+        resultVideo.src = videoUrl;
+        resultVideo.style.display = "block";
+        resultVideo.play().catch(() => {});
+
+        downloadBtn.href = videoUrl;
+        downloadBtn.style.display = "block";
+        statusEl.textContent = "Tayyor! Videoni ko'rishingiz yoki yuklab olishingiz mumkin.";
+      } catch (err) {
+        statusEl.textContent = `Xatolik: ${err.message}`;
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
