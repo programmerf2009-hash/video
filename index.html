@@ -3,174 +3,565 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VS Code Lyrics Studio</title>
+  <title>VS Code Lyric Video Studio</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 14px;
-      background: #0d1117;
-      color: #e6edf3;
+      padding: 16px;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
     }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      white-space: nowrap;
+    }
+
     .card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
     }
-    .title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    input, select, button {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #30363d;
-      background: #0d1117;
-      color: #e6edf3;
+
+    .card-title {
+      margin: 0 0 12px;
       font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
+
+    .dropzone {
+      border: 1.5px dashed rgba(148, 163, 184, 0.32);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .dropzone p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .file-pill {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      font-size: 12.5px;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+      height: 36px;
+      display: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .style-desc {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--panel-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent-2);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     button {
-      background: #238636;
       border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 8px;
+      transition: transform 0.12s, opacity 0.2s;
     }
-    button.random-btn { background: #1f6feb; }
+
+    button:active { transform: scale(0.99); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .hint { font-size: 12px; color: #8b949e; margin-top: 6px; }
+
+    .btn-random {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-generate {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-box.info { display: block; color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
+    .status-box.error { display: block; color: #fecdd3; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.1); }
+    .status-box.ok { display: block; color: #bbf7d0; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+
+    .progress-wrap {
+      margin-top: 10px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+
     video {
       width: 100%;
-      border-radius: 10px;
-      margin-top: 10px;
+      border-radius: 12px;
+      margin-top: 8px;
       background: #000;
       display: none;
     }
+
     .download-link {
       display: none;
-      margin-top: 8px;
+      margin-top: 10px;
       text-align: center;
-      padding: 10px;
-      border-radius: 8px;
-      background: #21262d;
-      color: #58a6ff;
       text-decoration: none;
-      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-weight: 600;
+      font-size: 13.5px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="title">1. MP3 fayl va kesish vaqti</div>
-    <input type="file" id="audioInput" accept=".mp3,audio/*" />
-    <div class="row">
+  <div class="app">
+    <div class="header">
       <div>
-        <div class="hint">Boshlanish (s)</div>
-        <input type="number" id="startSec" value="0" min="0" step="1" />
+        <h1 class="brand-title">VS Code Lyric Video Studio</h1>
+        <p class="brand-sub">Zoom/Pan kamera + Intro animatsiya + Audio ritm</p>
       </div>
-      <div>
-        <div class="hint">Tugash (s)</div>
-        <input type="number" id="endSec" value="20" min="1" step="1" />
+      <span class="badge" id="envBadge">Mini App</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>1. MP3 fayl va kesish oralig‘i</span>
+        <span id="audioDurationLabel" style="font-size:12px;color:var(--muted);">—</span>
       </div>
+
+      <div class="dropzone" id="dropzone">
+        <strong>MP3 faylni tanlang yoki shu yerga tashlang</strong>
+        <p>Tavsiya: 10–30 soniyalik parcha (tezroq tayyor bo‘ladi)</p>
+        <input type="file" id="audioInput" accept="audio/*" hidden />
+      </div>
+
+      <div class="file-pill" id="filePill">
+        <span id="fileNameText">Fayl tanlanmagan</span>
+        <button type="button" class="chip" id="clearFileBtn">Tozalash</button>
+      </div>
+
+      <audio id="audioPreview" controls></audio>
+
+      <div class="grid-2">
+        <div>
+          <label for="startSec">Boshlanish (soniya)</label>
+          <input type="number" id="startSec" value="0" min="0" step="1" />
+        </div>
+        <div>
+          <label for="endSec">Tugash (soniya)</label>
+          <input type="number" id="endSec" value="15" min="1" step="1" />
+        </div>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="chip" data-range="0,15">0 – 15s</button>
+        <button type="button" class="chip" data-range="0,20">0 – 20s</button>
+        <button type="button" class="chip" data-range="15,35">15 – 35s</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Animatsiya uslubi va generatsiya</span>
+      </div>
+
+      <label for="animStyle">Uslubni tanlang</label>
+      <select id="animStyle">
+        <option value="typing">Typing — Klassik VS Code yozuv + Zoom/Pan</option>
+        <option value="bounce">Bounce — Ritmga mos sakrovchi satrlar + Zoom/Pan</option>
+        <option value="neon">Neon — Cyber neon yorug‘lik + Zoom/Pan</option>
+        <option value="matrix">Matrix — Yashil oqim + Beat pulse</option>
+      </select>
+
+      <div class="style-desc" id="styleDesc"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-random" id="randomBtn">🎲 Random uslub</button>
+        <button type="button" class="btn-generate" id="generateBtn">🎬 Video yasash</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="status-box" id="statusBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Tayyor video</span>
+      </div>
+      <video id="resultVideo" controls playsinline></video>
+      <a id="downloadBtn" class="download-link" download="vscode_lyrics.mp4">⬇️ Videoni yuklab olish</a>
     </div>
   </div>
 
-  <div class="card">
-    <div class="title">2. Animatsiya uslubi</div>
-    <select id="animStyle">
-      <option value="typing">Typing (Kod yozilish + kursor)</option>
-      <option value="bounce">Bounce (Ritm / sakrash effekti)</option>
-      <option value="neon">Neon (Binafsha/neon ajratish)</option>
-      <option value="matrix">Matrix (Yashil tezkor oqim)</option>
-    </select>
-    <button type="button" class="random-btn" id="randomBtn">Random animatsiya tanlash</button>
-    <button type="button" id="generateBtn">Video yasash</button>
-    <div class="hint" id="status">MP3 tanlang va "Video yasash" tugmasini bosing.</div>
-  </div>
-
-  <div class="card">
-    <div class="title">3. Tayyor video</div>
-    <video id="resultVideo" controls playsinline></video>
-    <a id="downloadBtn" class="download-link" download="vscode_lyrics.mp4">Videoni yuklab olish (.mp4)</a>
-  </div>
-
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) tg.expand();
-
-    // Serveringizning HTTPS manzilini yozing (masalan: https://xxxx.ngrok-free.app)
+    // Joriy ngrok HTTPS manzilingizni yozing (oxirida "/" bo'lmasin)
     const API_BASE_URL = "https://handsfree-outthink-everybody.ngrok-free.dev";
+
+    const STYLE_DESCRIPTIONS = {
+      typing: "VS Code muhitida kirish animatsiyasi, kursor harakati va silliq yaqinlashib-uzoqlashib turuvchi kamera.",
+      bounce: "Har bir satr va kadrda jonli sakrash effekti hamda audio ritmiga mos yorug‘lik.",
+      neon: "Qorong‘i fon ustida yorqin neon aksentlar, kursor nuri va dinamik zoom.",
+      matrix: "Yashil kod oqimi uslubi, markazga yaqinlashuvchi kamera va beat reaksiyasi."
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      document.getElementById("envBadge").textContent = "Telegram Mini App";
+    }
+
+    const dropzone = document.getElementById("dropzone");
     const audioInput = document.getElementById("audioInput");
+    const filePill = document.getElementById("filePill");
+    const fileNameText = document.getElementById("fileNameText");
+    const clearFileBtn = document.getElementById("clearFileBtn");
+    const audioPreview = document.getElementById("audioPreview");
+    const audioDurationLabel = document.getElementById("audioDurationLabel");
     const startSecInput = document.getElementById("startSec");
     const endSecInput = document.getElementById("endSec");
     const animStyleSelect = document.getElementById("animStyle");
+    const styleDesc = document.getElementById("styleDesc");
     const randomBtn = document.getElementById("randomBtn");
     const generateBtn = document.getElementById("generateBtn");
-    const statusEl = document.getElementById("status");
+    const statusBox = document.getElementById("statusBox");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
     const resultVideo = document.getElementById("resultVideo");
     const downloadBtn = document.getElementById("downloadBtn");
 
+    let selectedFile = null;
+    let progressTimer = null;
+
+    function updateStyleDesc() {
+      styleDesc.textContent = STYLE_DESCRIPTIONS[animStyleSelect.value] || "";
+    }
+    updateStyleDesc();
+    animStyleSelect.addEventListener("change", updateStyleDesc);
+
     randomBtn.addEventListener("click", () => {
-      const count = animStyleSelect.options.length;
-      const idx = Math.floor(Math.random() * count);
-      animStyleSelect.selectedIndex = idx;
-      statusEl.textContent = `Random tanlandi: ${animStyleSelect.options[idx].text}`;
+      const opts = Array.from(animStyleSelect.options);
+      const others = opts.filter(o => o.value !== animStyleSelect.value);
+      const pick = others[Math.floor(Math.random() * others.length)] || opts[0];
+      animStyleSelect.value = pick.value;
+      updateStyleDesc();
+      setStatus(`Tasodifiy uslub tanlandi: ${pick.text}`, "info");
     });
 
+    function setStatus(msg, type = "info") {
+      statusBox.textContent = msg;
+      statusBox.className = `status-box ${type}`;
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileNameText.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+      filePill.style.display = "flex";
+
+      const url = URL.createObjectURL(file);
+      audioPreview.src = url;
+      audioPreview.style.display = "block";
+      audioPreview.onloadedmetadata = () => {
+        const dur = Math.floor(audioPreview.duration || 0);
+        if (dur > 0) {
+          audioDurationLabel.textContent = `Uzunligi: ${dur}s`;
+          endSecInput.value = Math.min(dur, Number(endSecInput.value) || 15);
+        }
+      };
+    }
+
+    dropzone.addEventListener("click", () => audioInput.click());
+    audioInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+    });
+
+    clearFileBtn.addEventListener("click", () => {
+      selectedFile = null;
+      audioInput.value = "";
+      filePill.style.display = "none";
+      audioPreview.style.display = "none";
+      audioDurationLabel.textContent = "—";
+    });
+
+    document.querySelectorAll(".chip[data-range]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [s, e] = btn.dataset.range.split(",");
+        startSecInput.value = s;
+        endSecInput.value = e;
+      });
+    });
+
+    function startFakeProgress() {
+      let pct = 8;
+      progressWrap.style.display = "block";
+      progressBar.style.width = pct + "%";
+      const stages = [
+        "Audio kesilmoqda va Whisper matnni aniqlamoqda...",
+        "Kirish animatsiyasi va kadrlar chizilmoqda...",
+        "Zoom/Pan kamera harakati va effektlar qo‘shilmoqda...",
+        "FFmpeg orqali MP4 video yig‘ilmoqda..."
+      ];
+      let step = 0;
+      progressTimer = setInterval(() => {
+        pct = Math.min(92, pct + Math.random() * 7);
+        progressBar.style.width = pct.toFixed(0) + "%";
+        if (Math.random() > 0.55) {
+          setStatus(stages[step % stages.length], "info");
+          step++;
+        }
+      }, 1800);
+    }
+
+    function stopFakeProgress(done = false) {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
+      if (done) {
+        progressBar.style.width = "100%";
+      } else {
+        progressWrap.style.display = "none";
+        progressBar.style.width = "0%";
+      }
+    }
+
     generateBtn.addEventListener("click", async () => {
-      const file = audioInput.files[0];
-      const startSec = Number(startSecInput.value || 0);
-      const endSec = Number(endSecInput.value || 20);
-      const animStyle = animStyleSelect.value;
-
-      if (!file) {
-        statusEl.textContent = "Avval MP3 faylni tanlang.";
-        return;
-      }
-      if (endSec <= startSec) {
-        statusEl.textContent = "Tugash vaqti boshlanish vaqtidan katta bo'lishi kerak.";
+      if (!selectedFile) {
+        setStatus("Avval MP3 fayl tanlang.", "error");
         return;
       }
 
-      const formData = new FormData();
-      formData.append("audio", file);
-      formData.append("start_sec", String(startSec));
-      formData.append("end_sec", String(endSec));
-      formData.append("anim_style", animStyle);
+      const startSec = Number(startSecInput.value);
+      const endSec = Number(endSecInput.value);
+      if (Number.isNaN(startSec) || Number.isNaN(endSec) || endSec <= startSec) {
+        setStatus("Tugash vaqti boshlanish vaqtidan katta bo‘lishi kerak.", "error");
+        return;
+      }
 
       generateBtn.disabled = true;
-      statusEl.textContent = "Musiqa kesilmoqda, Whisper matn aniqlamoqda va video yig'ilmoqda...";
+      randomBtn.disabled = true;
+      resultVideo.style.display = "none";
+      downloadBtn.style.display = "none";
+      setStatus("Serverga so‘rov yuborilmoqda...", "info");
+      startFakeProgress();
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("start_sec", String(startSec));
+      formData.append("end_sec", String(endSec));
+      formData.append("style_name", animStyleSelect.value);
 
       try {
- const res = await fetch(`${API_BASE_URL}/api/generate`, {
-  method: "POST",
-  headers: {
-    "ngrok-skip-browser-warning": "true"
-  },
-  body: formData
-});
+        const res = await fetch(`${API_BASE_URL}/api/generate`, {
+          method: "POST",
+          headers: {
+            "ngrok-skip-browser-warning": "true"
+          },
+          body: formData
+        });
+
         if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.detail || `Server xatosi: ${res.status}`);
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
         }
 
         const blob = await res.blob();
         const videoUrl = URL.createObjectURL(blob);
-
         resultVideo.src = videoUrl;
         resultVideo.style.display = "block";
         resultVideo.play().catch(() => {});
 
         downloadBtn.href = videoUrl;
         downloadBtn.style.display = "block";
-        statusEl.textContent = "Tayyor! Videoni ko'rishingiz yoki yuklab olishingiz mumkin.";
+
+        stopFakeProgress(true);
+        setStatus("Tayyor! Video muvaffaqiyatli yaratildi.", "ok");
       } catch (err) {
-        statusEl.textContent = `Xatolik: ${err.message}`;
+        stopFakeProgress(false);
+        setStatus(`Xatolik: ${err.message || "Failed to fetch"}`, "error");
       } finally {
         generateBtn.disabled = false;
+        randomBtn.disabled = false;
       }
     });
   </script>
