@@ -102,8 +102,7 @@
     if (tg) tg.expand();
 
     // Serveringizning HTTPS manzilini yozing (masalan: https://xxxx.ngrok-free.app)
-    const API_BASE_URL = "https://SIZNING_SERVER_HTTPS_MANZILINGIZ";
-
+    const API_BASE_URL = "https://qo'llarsiz-hamma-tashqarida-o'ylaydi.ngrok-free.dev";
     const audioInput = document.getElementById("audioInput");
     const startSecInput = document.getElementById("startSec");
     const endSecInput = document.getElementById("endSec");
@@ -146,10 +145,13 @@
       statusEl.textContent = "Musiqa kesilmoqda, Whisper matn aniqlamoqda va video yig'ilmoqda...";
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/generate`, {
-          method: "POST",
-          body: formData
-        });
+       const res = await fetch(`${API_BASE_URL}/api/generate`, {
+  method: "POST",
+  headers: {
+    "ngrok-skip-browser-warning": "true"
+  },
+  body: formData
+});
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
           throw new Error(errData.detail || `Server xatosi: ${res.status}`);
