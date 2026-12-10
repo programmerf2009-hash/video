@@ -145,7 +145,7 @@
       statusEl.textContent = "Musiqa kesilmoqda, Whisper matn aniqlamoqda va video yig'ilmoqda...";
 
       try {
-       const res = await fetch(`${API_BASE_URL}/api/generate`, {
+ const res = await fetch(`${API_BASE_URL}/api/generate`, {
   method: "POST",
   headers: {
     "ngrok-skip-browser-warning": "true"
