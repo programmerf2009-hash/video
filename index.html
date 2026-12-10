@@ -525,11 +525,11 @@
       setStatus("Serverga so‘rov yuborilmoqda...", "info");
       startFakeProgress();
 
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("start_sec", String(startSec));
-      formData.append("end_sec", String(endSec));
-      formData.append("style_name", animStyleSelect.value);
+     const formData = new FormData();
+formData.append("audio", selectedFile);
+formData.append("start_sec", String(startSec));
+formData.append("end_sec", String(endSec));
+formData.append("style_name", animStyleSelect.value););
 
       try {
         const res = await fetch(`${API_BASE_URL}/api/generate`, {
