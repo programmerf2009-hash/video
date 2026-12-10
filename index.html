@@ -95,6 +95,8 @@
     }
 
     .dropzone {
+      position: relative;
+      overflow: hidden;
       border: 1.5px dashed rgba(148, 163, 184, 0.32);
       background: var(--panel-2);
       border-radius: 12px;
@@ -300,7 +302,7 @@
       <div class="dropzone" id="dropzone">
         <strong>MP3 faylni tanlang yoki shu yerga tashlang</strong>
         <p>Tavsiya: 10–30 soniyalik parcha (tezroq tayyor bo‘ladi)</p>
-        <input type="file" id="audioInput" accept="audio/*" hidden />
+        <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
       </div>
 
       <div class="file-pill" id="filePill">
@@ -442,7 +444,10 @@
     }
 
     dropzone.addEventListener("click", () => audioInput.click());
-    audioInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+    audioInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) setFile(file);
+    });
 
     dropzone.addEventListener("dragover", (e) => {
       e.preventDefault();
@@ -506,7 +511,8 @@
     }
 
     generateBtn.addEventListener("click", async () => {
-      if (!selectedFile) {
+      const fileToUpload = selectedFile || (audioInput.files && audioInput.files[0]) || null;
+      if (!fileToUpload) {
         setStatus("Avval MP3 fayl tanlang.", "error");
         return;
       }
@@ -525,14 +531,35 @@
       setStatus("Serverga so‘rov yuborilmoqda...", "info");
       startFakeProgress();
 
-     const formData = new FormData();
-formData.append("audio", selectedFile);
-formData.append("start_sec", String(startSec));
-formData.append("end_sec", String(endSec));
-formData.append("style_name", animStyleSelect.value););
+      let audioBlob = fileToUpload;
+      try {
+        const buffer = await fileToUpload.arrayBuffer();
+        if (!buffer || buffer.byteLength === 0) {
+          throw new Error("Tanlangan audio fayl bo‘sh.");
+        }
+        audioBlob = new Blob([buffer], {
+          type: fileToUpload.type || "audio/mpeg",
+        });
+      } catch (readErr) {
+        if (!(fileToUpload instanceof Blob) || fileToUpload.size === 0) {
+          stopFakeProgress(false);
+          setStatus(`Audio faylni o‘qib bo‘lmadi: ${readErr.message}`, "error");
+          generateBtn.disabled = false;
+          randomBtn.disabled = false;
+          return;
+        }
+      }
+
+      const formData = new FormData();
+      formData.append("audio", audioBlob, fileToUpload.name || "audio.mp3");
+      formData.append("start_sec", String(startSec));
+      formData.append("end_sec", String(endSec));
+      formData.append("style_name", animStyleSelect.value);
+
+      const apiBase = API_BASE_URL.replace(/\/+$/, "");
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/generate`, {
+        const res = await fetch(`${apiBase}/api/generate`, {
           method: "POST",
           headers: {
             "ngrok-skip-browser-warning": "true"
